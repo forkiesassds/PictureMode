@@ -50,7 +50,8 @@ public abstract class CameraMixin {
     }
 
     //? if >=26.1 {
-    /*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
+    /*//? if >=26.4 {
+    /^@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
         method = "createCullFrustum",
         at = @At(
             value = "NEW",
@@ -65,8 +66,7 @@ public abstract class CameraMixin {
         org.joml.Matrix4f mat = pm$makeCullingMatrix();
         return original.call(modelView, mat != null ? mat : projection);
     }
-    //? if >=26.4 {
-    /^^///? } else {
+    ^///? } else {
     @Inject(method = "createProjectionMatrixForCulling", at = @At("HEAD"), cancellable = true)
     private void setupPMCullingMatrix(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<org.joml.Matrix4f> cir) {
         org.joml.Matrix4f mat = pm$makeCullingMatrix();
