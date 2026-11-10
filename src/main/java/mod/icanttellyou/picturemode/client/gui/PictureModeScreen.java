@@ -1,5 +1,6 @@
 package mod.icanttellyou.picturemode.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.PictureModeState;
@@ -303,13 +304,13 @@ public class PictureModeScreen extends Screen {
             mouseX *= (double) window.getScreenWidth() / window.getGuiScaledWidth();
             mouseY *= (double) window.getScreenHeight() / window.getGuiScaledHeight();
 
-            if (button == 0) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 double zoom = pmState.cameraZoom.getValue(this.getDeltaTicks());
                 double div = Math.pow(2.0, zoom) / 3.0D;
 
                 pmState.cameraPanX.setGoal(cameraPanXStart + (mouseX - mouseXStart) / div, delta);
                 pmState.cameraPanY.setGoal(cameraPanYStart + (mouseY - mouseYStart) / div, delta);
-            } else {
+            } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
                 pmState.cameraRotation.setGoal(cameraRotationStart + (mouseX - mouseXStart) * (ROTATION_STEP_SIZE / 128.0D), delta);
             }
         }
