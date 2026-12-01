@@ -7,6 +7,11 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(Tooltip.class)
 public interface TooltipAccessor {
+    //? if >=26.4 {
+    /*@Accessor("messages")
+    java.util.List<Component> getMessages();
+    *///? } else {
     @Accessor("message")
     Component getMessage();
+    //? }
 }
