@@ -44,6 +44,11 @@ neoForge {
             client()
             ideName = "Minecraft Client ($path)"
             gameDirectory = file("../../../run")
+
+            //Because YACL is too lazy to update neoforge.mods.toml
+            if (stonecutter.eval(stonecutter.current.version, ">=26.2")) {
+                jvmArgument("-Dneoforge.warnings.logofile.hide=true")
+            }
         }
     }
 
