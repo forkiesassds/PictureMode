@@ -1,3 +1,8 @@
+# 1.1.9
+
+## Additions
+- Added support for Minecraft 26.4
+
 # 1.1.8
 
 ## Changes
