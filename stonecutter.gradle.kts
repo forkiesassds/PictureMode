@@ -13,14 +13,14 @@ stonecutter.active("1.21.11")
 
 publishMods {
     @Suppress("LocalVariableName")
-    val mod_version: String by extra
+    val modVer = extra["mod_version"] as String
     changelog = rootProject.file("CHANGELOG.md").readText()
     type = STABLE
 
     github {
         accessToken = providers.environmentVariable("_GITHUB_TOKEN")
-        displayName = mod_version
-        version = mod_version
+        displayName = modVer
+        version = modVer
         repository = "forkiesassds/PictureMode"
         tagName = providers.environmentVariable("FORGEJO_REF_NAME")
         commitish = ""
@@ -31,8 +31,8 @@ publishMods {
     forgejo {
         accessToken = providers.environmentVariable("FORGEJO_TOKEN")
         host(uri("https://codeberg.org"))
-        displayName = mod_version
-        version = mod_version
+        displayName = modVer
+        version = modVer
         repository = "icanttellyou/PictureMode"
         tagName = providers.environmentVariable("FORGEJO_REF_NAME")
         commitish = ""
@@ -49,13 +49,15 @@ stonecutter.tasks {
 
 stonecutter.parameters {
     replacements {
-        string("resource_provider") {
-            direction = eval(current.version, "<1.20.5")
+        string(eval(current.version, "<1.20.5"), "resource_provider") {
             replace("ResourceProvider", "ResourceManager")
         }
 
-        string {
-            direction = eval(current.version, "<1.21.2")
+        string(eval(current.version, "<1.20.5")) {
+            replace("Math.clamp(", "net.minecraft.util.Mth.clamp(")
+        }
+
+        string(eval(current.version, "<1.21.2")) {
             replace("getDeltaTracker()", "getTimer()")
             replace("InSampler", "DiffuseSampler")
             replace("InDepthSampler", "DiffuseDepthSampler")
@@ -63,29 +65,24 @@ stonecutter.parameters {
             replace("minecraft:post/", "minecraft:program/")
         }
 
-        string {
-            direction = eval(current.version, "<1.21.6", ">=1.21.2")
+        string(eval(current.version, "<1.21.6", ">=1.21.2")) {
             replace("minecraft:core/screenquad", "minecraft:post/sobel")
         }
 
-        string {
-            direction = eval(current.version, "<1.21.6")
+        string(eval(current.version, "<1.21.6")) {
             replace("\"value\": ", "\"values\": ")
         }
 
-        string {
-            direction = eval(current.version, "<1.21.9")
+        string(eval(current.version, "<1.21.9")) {
             replace("#version 330", "#version 150")
         }
 
-        string {
-            direction = eval(current.version, "<1.21.11")
+        string(eval(current.version, "<1.21.11")) {
             replace("Identifier", "ResourceLocation")
             replace("net.minecraft.util.Util", "net.minecraft.Util")
         }
 
-        string {
-            direction = eval(current.version, ">=26.1")
+        string(eval(current.version, ">=26.1")) {
             replace("net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper", "net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper")
             replace("KeyBindingHelper", "KeyMappingHelper")
             replace("registerKeyBinding", "registerKeyMapping")
@@ -124,6 +121,10 @@ stonecutter.parameters {
             //Naively assuming we only have one input and output, and are vectors.
             replace("in vec", "layout(location = 0) in vec")
             replace("out vec", "layout(location = 0) out vec")
+        }
+
+        string(eval(current.version, ">=26.4")) {
+            replace("minecraft:core/screenquad", "minecraft:core/screentriangle")
         }
     }
 }

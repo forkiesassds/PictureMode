@@ -85,7 +85,12 @@ public class NTButtonBuilder implements AbstractButtonBuilder<NTButtonBuilder, O
         if (tooltip == null)
             return this;
 
+        //? if >=26.4 {
+        /*java.util.List<Component> components = ((TooltipAccessor) tooltip).getMessages();
+        Component component = net.minecraft.network.chat.CommonComponents.joinLines(components);
+        *///? } else {
         Component component = ((TooltipAccessor) tooltip).getMessage();
+        //? }
         try {
             Class<?> tooltipBuilderClass = Class.forName("mod.adrenix.nostalgic.client.gui.widget.dynamic.TooltipBuilder");
             Method tooltipMeth = tooltipBuilderClass.getMethod("tooltip", Component.class);
