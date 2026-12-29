@@ -1,6 +1,5 @@
 package mod.icanttellyou.picturemode.client.config;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -11,6 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mod.icanttellyou.picturemode.PictureMode;
 import mod.icanttellyou.picturemode.client.image.format.NativeImageFormat;
 import mod.icanttellyou.picturemode.client.image.format.NativeImageFormats;
+import mod.icanttellyou.picturemode.client.image.format.PNGFormat;
 import mod.icanttellyou.picturemode.client.image.screenshot.ScreenshotSettings;
 import mod.icanttellyou.picturemode.util.LoggingUtil;
 import org.slf4j.event.Level;
@@ -20,7 +20,6 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 
 public class PictureModeClientConfig {
     public static final Codec<PictureModeClientConfig> CODEC =
@@ -29,10 +28,8 @@ public class PictureModeClientConfig {
                         .forGetter(conf -> conf.buttonInPauseMenu),
                 Codec.BOOL.optionalFieldOf("preserve_settings", false)
                         .forGetter(conf -> conf.preserveSettings),
-                Codec.STRING.fieldOf("format").xmap(NativeImageFormats::getFormat, NativeImageFormat::getFormatName)
+                NativeImageFormats.CODEC.fieldOf("format")
                         .forGetter(conf -> conf.format),
-                NativeImageFormat.ConfigProvider.CONFIG_MAP_CODEC.fieldOf("format_settings")
-                        .forGetter(conf -> conf.formatSettings),
                 ScreenshotSettings.CODEC.fieldOf("screenshot_settings")
                         .forGetter(conf -> conf.screenshotSettings)
         ).apply(instance, PictureModeClientConfig::new));
@@ -40,18 +37,13 @@ public class PictureModeClientConfig {
     public boolean buttonInPauseMenu;
     public boolean preserveSettings;
     public NativeImageFormat format;
-    public Map<String, NativeImageFormat.ConfigProvider> formatSettings;
     public ScreenshotSettings screenshotSettings;
 
     public PictureModeClientConfig() {
         this(
             true,
             false,
-            NativeImageFormats.PNG_FORMAT,
-            NativeImageFormats.FORMATS.stream()
-                .map(f -> Pair.of(f.getFormatName(), f.provideConfigProvider()))
-                .filter(entry -> entry.getFirst() != null && entry.getSecond() != null)
-                .collect(ImmutableMap.toImmutableMap(Pair::getFirst, Pair::getSecond)),
+            PNGFormat.INSTANCE,
             new ScreenshotSettings(0, 0, 1.0F, 5)
         );
     }
@@ -60,13 +52,11 @@ public class PictureModeClientConfig {
         boolean buttonInPauseMenu,
         boolean preserveSettings,
         NativeImageFormat format,
-        Map<String, NativeImageFormat.ConfigProvider> formatSettings,
         ScreenshotSettings screenshotSettings
     ) {
         this.buttonInPauseMenu = buttonInPauseMenu;
         this.preserveSettings = preserveSettings;
         this.format = format;
-        this.formatSettings = formatSettings;
         this.screenshotSettings = screenshotSettings;
     }
 

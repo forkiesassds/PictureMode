@@ -6,6 +6,7 @@ import dev.isxander.yacl3.api.controller.CyclingListControllerBuilder;
 import mod.icanttellyou.picturemode.PictureMode;
 import mod.icanttellyou.picturemode.client.image.format.NativeImageFormat;
 import mod.icanttellyou.picturemode.client.image.format.NativeImageFormats;
+import mod.icanttellyou.picturemode.client.image.format.PNGFormat;
 import mod.icanttellyou.picturemode.services.PictureModeServices;
 import mod.icanttellyou.picturemode.util.LoggingUtil;
 import net.minecraft.client.gui.screens.Screen;
@@ -33,15 +34,15 @@ public class ConfigHelper {
                     .binding(false, () -> config.preserveSettings, newVal -> config.preserveSettings = newVal)
                     .controller(BooleanControllerBuilder::create)
                     .build())
-                .option(Option.<NativeImageFormat>createBuilder()
+                /*.option(Option.<NativeImageFormat>createBuilder()
                     .name(getConfigText("format.name"))
                     .description(OptionDescription.of(getConfigText("format.desc")))
-                    .binding(NativeImageFormats.PNG_FORMAT,
+                    .binding(PNGFormat.INSTANCE,
                         () -> config.format, newVal -> config.format = newVal)
                     .controller(opt ->
                         CyclingListControllerBuilder.create(opt).values(NativeImageFormats.FORMATS)
                             .formatValue(val -> getConfigText("format." + val.getFormatName())))
-                    .build())
+                    .build())*/
                 .build()
             );
 
@@ -58,13 +59,6 @@ public class ConfigHelper {
             }
         } catch (Exception e) {
             LoggingUtil.log(Level.ERROR, "Failed to populate some GUI entries!", e);
-        }
-
-        for (NativeImageFormat.ConfigProvider configProvider : config.formatSettings.values()) {
-            if (configProvider == null)
-                continue;
-
-            configProvider.getGUIOptionsProvider().provide(builder, categoryBuilder);
         }
 
         return builder

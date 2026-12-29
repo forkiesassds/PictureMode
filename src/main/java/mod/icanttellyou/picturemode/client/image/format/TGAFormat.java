@@ -1,6 +1,7 @@
 package mod.icanttellyou.picturemode.client.image.format;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.serialization.MapCodec;
 import mod.icanttellyou.picturemode.client.image.ImageWriteCallback;
 import mod.icanttellyou.picturemode.util.LoggingUtil;
 import org.lwjgl.stb.STBImage;
@@ -11,6 +12,9 @@ import java.io.IOException;
 import java.nio.channels.WritableByteChannel;
 
 public class TGAFormat implements NativeImageFormat {
+    public static final TGAFormat INSTANCE = new TGAFormat();
+    public static final MapCodec<TGAFormat> CODEC = MapCodec.unit(INSTANCE);
+
     /**
      * Gets the name of the format
      *
@@ -63,5 +67,10 @@ public class TGAFormat implements NativeImageFormat {
         }
 
         return height;
+    }
+
+    @Override
+    public MapCodec<? extends NativeImageFormat> codec() {
+        return CODEC;
     }
 }

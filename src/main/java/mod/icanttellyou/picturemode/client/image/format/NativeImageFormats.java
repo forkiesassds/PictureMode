@@ -1,38 +1,36 @@
 package mod.icanttellyou.picturemode.client.image.format;
 
-import java.util.HashSet;
-import java.util.Set;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 
 public class NativeImageFormats {
-    public static final NativeImageFormat PNG_FORMAT = new PNGFormat();
-    public static final NativeImageFormat JPG_FORMAT = new JPGFormat();
-    public static final NativeImageFormat TGA_FORMAT = new TGAFormat();
-    public static final NativeImageFormat BMP_FORMAT = new BMPFormat();
-
-    public static final Set<NativeImageFormat> FORMATS = new HashSet<>();
+    public static final Map<String, MapCodec<? extends NativeImageFormat>> FORMATS = new HashMap<>();
+    public static final Codec<NativeImageFormat> CODEC = Codec.STRING
+        .<MapCodec<? extends NativeImageFormat>>flatComapMap(FORMATS::get, NativeImageFormats::getFormat)
+        .dispatch(NativeImageFormat::codec, Function.identity());
 
     static {
-        FORMATS.add(PNG_FORMAT);
-        FORMATS.add(JPG_FORMAT);
-        FORMATS.add(TGA_FORMAT);
-        FORMATS.add(BMP_FORMAT);
+        FORMATS.put("png", PNGFormat.CODEC);
+        FORMATS.put("jpg", JPGFormat.CODEC);
+        FORMATS.put("tga", TGAFormat.CODEC);
+        FORMATS.put("bmp", BMPFormat.CODEC);
     }
 
-    /**
-     * Gets a {@link NativeImageFormat} for the given file type
-     *
-     * @param fileType The file type to get the format for.
-     * @return The {@link NativeImageFormat} for the given file type
-     */
-    public static NativeImageFormat getFormat(String fileType) {
-        NativeImageFormat format = FORMATS.stream()
-            .filter(f -> f.getFormatName().equals(fileType))
+    private static DataResult<String> getFormat(MapCodec<? extends NativeImageFormat> format) {
+        String type = FORMATS.entrySet().stream()
+            .filter(f -> f.getValue().equals(format))
             .findFirst()
+            .map(Map.Entry::getKey)
             .orElse(null);
 
-        if (format == null)
-            throw new IllegalArgumentException(fileType + " is not a valid format!");
+        if (type == null)
+            return DataResult.error(() -> format + " is not a registered format!");
 
-        return format;
+        return DataResult.success(type);
     }
 }

@@ -2,8 +2,10 @@ package mod.icanttellyou.picturemode.client.image.format;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
+import mod.icanttellyou.picturemode.client.config.AbstractGUIOptionsProviderFactory;
 import mod.icanttellyou.picturemode.client.config.ConfigHelper;
 import mod.icanttellyou.picturemode.client.config.GUIOptionsProvider;
 import mod.icanttellyou.picturemode.client.image.ImageWriteCallback;
@@ -13,7 +15,20 @@ import org.lwjgl.stb.STBImageWrite;
 import java.io.IOException;
 import java.nio.channels.WritableByteChannel;
 
-public class JPGFormat implements NativeImageFormat {
+public class JPGFormat implements NativeImageFormat, AbstractGUIOptionsProviderFactory {
+    public static final MapCodec<JPGFormat> CODEC = Codec.intRange(1, 100).optionalFieldOf("quality", 75)
+        .xmap(JPGFormat::new, format -> format.quality);
+
+    public int quality;
+
+    public JPGFormat() {
+        this(75);
+    }
+
+    public JPGFormat(int quality) {
+        this.quality = quality;
+    }
+
     /**
      * Gets the name of the format
      *
@@ -44,7 +59,7 @@ public class JPGFormat implements NativeImageFormat {
                 //? } else {
                 //((mod.icanttellyou.picturemode.mixin.NativeImageAccessor) (Object) image).getPixels(),
                 //? }
-                NativeImageFormat.<Config>getConfig(this).quality
+                this.quality
             );
 
             writeCallback.throwIfException();
@@ -58,66 +73,29 @@ public class JPGFormat implements NativeImageFormat {
      *
      * @return The format's config provider codec
      */
-    @SuppressWarnings("unchecked")
     @Override
-    public Codec<Config> getConfigProviderCodec() {
-        return Config.CODEC;
+    public MapCodec<? extends NativeImageFormat> codec() {
+        return CODEC;
     }
 
-    /**
-     * Provides the config provider for the format
-     *
-     * @return A new instance of the config provider for the format
-     */
     @Override
-    public ConfigProvider provideConfigProvider() {
-        return new Config();
-    }
-
-    public static class Config implements ConfigProvider {
-        public static final Codec<Config> CODEC = Codec.intRange(1, 100).optionalFieldOf("quality", 75).codec()
-                .xmap(Config::new, config -> config.quality);
-
-        public int quality;
-
-        public Config() {
-            this(75);
-        }
-
-        public Config(int quality) {
-            this.quality = quality;
-        }
-
-        @SuppressWarnings("unchecked")
-        @Override
-        public Codec<Config> getCodec() {
-            return CODEC;
-        }
-
-        /**
-         * Gets the config GUI options provider
-         *
-         * @return The config GUI options provider for the format
-         */
-        @Override
-        public GUIOptionsProvider getGUIOptionsProvider() {
-            return new GUIOptionsProvider() {
-                @Override
-                public void provide(YetAnotherConfigLib.Builder builder, ConfigCategory.Builder mainCategory) {
-                    mainCategory.group(OptionGroup.createBuilder()
-                        .name(ConfigHelper.getConfigText("format.jpg.settings"))
-                        .option(Option.<Integer>createBuilder()
-                            .name(ConfigHelper.getConfigText("format.jpg.quality.name"))
-                            .description(OptionDescription.of(ConfigHelper.getConfigText("format.jpg.quality.desc")))
-                            .binding(75,
-                                () -> Config.this.quality, newVal -> Config.this.quality = newVal)
-                            .controller(opt -> IntegerSliderControllerBuilder.create(opt)
-                                .range(1, 100)
-                                .step(1))
-                            .build())
-                        .build());
-                }
-            };
-        }
+    public GUIOptionsProvider getGUIOptionsProvider() {
+        return new GUIOptionsProvider() {
+            @Override
+            public void provide(YetAnotherConfigLib.Builder builder, ConfigCategory.Builder mainCategory) {
+                mainCategory.group(OptionGroup.createBuilder()
+                    .name(ConfigHelper.getConfigText("format.jpg.settings"))
+                    .option(Option.<Integer>createBuilder()
+                        .name(ConfigHelper.getConfigText("format.jpg.quality.name"))
+                        .description(OptionDescription.of(ConfigHelper.getConfigText("format.jpg.quality.desc")))
+                        .binding(75,
+                            () -> JPGFormat.this.quality, newVal -> JPGFormat.this.quality = newVal)
+                        .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                            .range(1, 100)
+                            .step(1))
+                        .build())
+                    .build());
+            }
+        };
     }
 }

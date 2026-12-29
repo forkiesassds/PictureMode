@@ -1,6 +1,7 @@
 package mod.icanttellyou.picturemode.client.image.format;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.serialization.MapCodec;
 import mod.icanttellyou.picturemode.client.image.*;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageWrite;
@@ -9,6 +10,9 @@ import java.io.IOException;
 import java.nio.channels.WritableByteChannel;
 
 public class PNGFormat implements NativeImageFormat {
+    public static final PNGFormat INSTANCE = new PNGFormat();
+    public static final MapCodec<PNGFormat> CODEC = MapCodec.unit(INSTANCE);
+
     /**
      * Gets the name of the format
      *
@@ -46,5 +50,10 @@ public class PNGFormat implements NativeImageFormat {
             if (write == 0)
                 throw new IOException("Failed to write image: " + STBImage.stbi_failure_reason());
         }
+    }
+
+    @Override
+    public MapCodec<? extends NativeImageFormat> codec() {
+        return CODEC;
     }
 }

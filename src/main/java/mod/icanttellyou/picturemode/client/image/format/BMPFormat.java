@@ -1,6 +1,8 @@
 package mod.icanttellyou.picturemode.client.image.format;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import mod.icanttellyou.picturemode.client.image.ImageWriteCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageWrite;
@@ -9,6 +11,9 @@ import java.io.IOException;
 import java.nio.channels.WritableByteChannel;
 
 public class BMPFormat implements NativeImageFormat {
+    public static final BMPFormat INSTANCE = new BMPFormat();
+    public static final MapCodec<BMPFormat> CODEC = MapCodec.unit(INSTANCE);
+
     /**
      * Gets the name of the format
      *
@@ -45,5 +50,10 @@ public class BMPFormat implements NativeImageFormat {
             if (write == 0)
                 throw new IOException("Failed to write image: " + STBImage.stbi_failure_reason());
         }
+    }
+
+    @Override
+    public MapCodec<? extends NativeImageFormat> codec() {
+        return CODEC;
     }
 }

@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.*;
-import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.config.AbstractGUIOptionsProviderFactory;
 import mod.icanttellyou.picturemode.util.LoggingUtil;
 import org.slf4j.event.Level;
@@ -65,112 +64,9 @@ public interface NativeImageFormat {
     }
 
     /**
-     * Gets the codec for format's config provider
+     * Gets the codec for this format
      *
-     * @return The format's config provider codec
+     * @return The {@link MapCodec} for this format
      */
-    default <P extends ConfigProvider> Codec<P> getConfigProviderCodec() {
-        return Codec.EMPTY.codec().xmap(a -> null, a -> null);
-    }
-
-    /**
-     * Provides the config provider for the format
-     *
-     * @return A new instance of the config provider for the format
-     */
-    default ConfigProvider provideConfigProvider() {
-        return null;
-    }
-
-    /**
-     * Gets the config for the format. This does not initialise anything.
-     *
-     * @param format The format to get the config for
-     * @return The config for the format
-     * @param <P> The config type, used by the format
-     */
-    @SuppressWarnings("unchecked")
-    static <P extends ConfigProvider> P getConfig(NativeImageFormat format) {
-        //TODO: maybe do this better?
-        return (P) PictureModeClient.getConfig().formatSettings.get(format.getFormatName());
-    }
-
-    interface ConfigProvider extends AbstractGUIOptionsProviderFactory {
-        Codec<Map<String, ConfigProvider>> CONFIG_MAP_CODEC = Codec.of(new Encoder<>() {
-            @Override
-            public <T> DataResult<T> encode(Map<String, ConfigProvider> o, DynamicOps<T> ops, T t) {
-                RecordBuilder<T> mapBuilder = ops.mapBuilder();
-
-                for (Map.Entry<String, ConfigProvider> entry : o.entrySet()) {
-                    String formatKey = entry.getKey();
-                    ConfigProvider formatConfig = entry.getValue();
-
-                    DataResult<T> key = Codec.STRING.encodeStart(ops, formatKey);
-                    DataResult<T> value = formatConfig.getCodec().encodeStart(ops, formatConfig);
-
-                    if (value.error().isPresent()) {
-                        //noinspection OptionalGetWithoutIsPresent
-                        return DataResult.error(() -> "Failed to encode config for format " + formatKey + ": "
-                                + value.error().get());
-                    }
-
-                    mapBuilder.add(key, value);
-                }
-                return mapBuilder.build(ops.emptyMap());
-            }
-        }, new Decoder<>() {
-            @Override
-            public <T> DataResult<Pair<Map<String, ConfigProvider>, T>> decode(DynamicOps<T> ops, T t) {
-                DataResult<MapLike<T>> mapResult = ops.getMap(t);
-                MapLike<T> map = mapResult.result().orElseThrow();
-
-                ImmutableMap.Builder<String, ConfigProvider> mapBuilder = ImmutableMap.builder();
-                Set<String> found = new HashSet<>();
-
-                Iterator<Pair<T, T>> iterator = map.entries().iterator();
-                while (iterator.hasNext()) {
-                    Pair<T, T> entry = iterator.next();
-                    String key = Codec.STRING.parse(ops, entry.getFirst()).result().orElseThrow();
-
-                    NativeImageFormat fileFormat = NativeImageFormats.FORMATS.stream()
-                            .filter(format -> format.getFormatName().equals(key))
-                            .findFirst()
-                            .orElse(null);
-                    if (fileFormat == null) {
-                        return DataResult.error(() -> "No such format as " + key + " exists");
-                    }
-
-                    Codec<ConfigProvider> codec = fileFormat.getConfigProviderCodec();
-                    DataResult<ConfigProvider> configResult = codec.parse(ops, entry.getSecond());
-
-                    if (configResult.error().isPresent()) {
-                        //noinspection OptionalGetWithoutIsPresent
-                        return DataResult.error(() -> "Failed to parse format " + key + ": " +
-                                configResult.error().get().message());
-                    }
-                    ConfigProvider config = configResult.result().orElseThrow();
-
-                    mapBuilder.put(key, config);
-                    found.add(key);
-                }
-
-                //Populate any missing formats not in the config
-                for (NativeImageFormat format : NativeImageFormats.FORMATS) {
-                    String key = format.getFormatName();
-                    if (found.contains(key))
-                        continue;
-
-                    ConfigProvider configProvider = format.provideConfigProvider();
-                    if (configProvider == null)
-                        continue;
-
-                    mapBuilder.put(key, configProvider);
-                }
-
-                return DataResult.success(Pair.of(mapBuilder.build(), ops.empty()));
-            }
-        });
-
-        <P extends ConfigProvider> Codec<P> getCodec();
-    }
+    MapCodec<? extends NativeImageFormat> codec();
 }
