@@ -1,5 +1,6 @@
 package mod.icanttellyou.picturemode.client.config;
 
+//? if >=1.20.5
 import com.mojang.serialization.JavaOps;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
@@ -17,6 +18,8 @@ import org.apache.commons.lang3.mutable.MutableObject;
 import java.nio.file.Path;
 
 public class ConfigHelper {
+    //? if >=1.21.11
+    @SuppressWarnings("deprecation")
     public static Screen getConfigScreen(Screen parent, PictureModeClientConfig config) {
         Path configPath = PictureModeServices.PLATFORM.getConfigDir();
         Mutable<Object> data = new MutableObject<>(config.getConfigData());
@@ -67,7 +70,7 @@ public class ConfigHelper {
         return builder
             .category(categoryBuilder.build())
             .save(() -> {
-                var newConfig = PictureModeClientConfig.loadData(data.get());
+                var newConfig = PictureModeClientConfig.loadData(data.getValue());
                 newConfig.saveConfig(configPath);
 
                 ConfigReference.INSTANCE.updateConfig(newConfig);

@@ -3,8 +3,8 @@ package mod.icanttellyou.picturemode.fabric.client.event.listeners;
 import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.config.PictureModeClientConfig;
 import mod.icanttellyou.picturemode.client.image.screenshot.ScreenshotHandler;
-//? if >=1.21.6
 import mod.icanttellyou.picturemode.client.image.screenshot.ScreenshotSettings;
+//? if >=1.21.6
 import mod.icanttellyou.picturemode.client.render.shader.ShaderPatchHandler;
 import mod.icanttellyou.picturemode.fabric.client.event.OnGameRenderEvents;
 import mod.icanttellyou.picturemode.fabric.client.event.RenderTargetBlitEvents;

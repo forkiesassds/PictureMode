@@ -26,8 +26,13 @@ public record DataBindingFactory<T>(DynamicOps<T> ops, Mutable<T> root, OnSetVal
         DataBinding<T> childBinding = key(key);
         T child = childBinding.getRaw();
         var map = ops.getMap(child);
+        //? if >=1.20.5 {
         if (map.isError()) {
             DataResult.Error<?> error = map.error().orElseThrow();
+        //? } else {
+        /*if (map.error().isPresent()) {
+            DataResult.PartialResult<?> error = map.error().get();
+        *///? }
             throw new RuntimeException(error.message());
         }
 

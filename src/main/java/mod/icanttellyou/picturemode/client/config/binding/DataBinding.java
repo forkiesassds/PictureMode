@@ -1,10 +1,13 @@
 package mod.icanttellyou.picturemode.client.config.binding;
 
 import com.mojang.serialization.DynamicOps;
+//~ if <1.20.5 'com.mojang.serialization' -> 'mod.icanttellyou.picturemode.client.config'
 import com.mojang.serialization.JavaOps;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
 
+//? if >=1.21.11
+@SuppressWarnings("deprecation")
 public record DataBinding<T>(DynamicOps<T> ops, Mutable<T> root, String key, OnSetValue<T> onSet) {
     public DataBinding(DynamicOps<T> ops, Mutable<T> root, String key) {
         this(ops, root, key, root1 -> {});
@@ -19,7 +22,7 @@ public record DataBinding<T>(DynamicOps<T> ops, Mutable<T> root, String key, OnS
     }
 
     public T getRaw() {
-        return ops.get(root.get(), key).getOrThrow();
+        return ops.get(root.getValue(), key).getOrThrow(/*? <1.20.5 {*/ /*false, error -> {} *//*? }*/);
     }
 
     @SuppressWarnings("unchecked")
@@ -29,8 +32,8 @@ public record DataBinding<T>(DynamicOps<T> ops, Mutable<T> root, String key, OnS
     }
 
     public void setRaw(T value) {
-        root.setValue(ops.set(root.get(), key, value));
-        onSet.onSetValue(root.get());
+        root.setValue(ops.set(root.getValue(), key, value));
+        onSet.onSetValue(root.getValue());
     }
 
     public <V> void setValue(V value) {

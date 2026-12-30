@@ -12,6 +12,7 @@ public class NativeImageFormats {
     public static final Map<String, MapCodec<? extends NativeImageFormat>> FORMATS = new HashMap<>();
     public static final Codec<NativeImageFormat> CODEC = Codec.STRING
         .<MapCodec<? extends NativeImageFormat>>flatComapMap(FORMATS::get, NativeImageFormats::getFormat)
+        //~ if <1.20.5 'Function.identity()' -> 'MapCodec::codec'
         .dispatch(NativeImageFormat::codec, Function.identity());
 
     static {

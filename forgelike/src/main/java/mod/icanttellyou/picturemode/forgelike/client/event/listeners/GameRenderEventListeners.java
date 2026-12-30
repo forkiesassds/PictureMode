@@ -3,6 +3,7 @@ package mod.icanttellyou.picturemode.forgelike.client.event.listeners;
 import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.config.PictureModeClientConfig;
 import mod.icanttellyou.picturemode.client.image.screenshot.ScreenshotHandler;
+import mod.icanttellyou.picturemode.client.image.screenshot.ScreenshotSettings;
 import mod.icanttellyou.picturemode.forgelike.client.event.RenderTargetBlitEvent;
 //? if >=1.21.6
 import mod.icanttellyou.picturemode.imixin.PMModifiableFog;
@@ -40,10 +41,11 @@ public final class GameRenderEventListeners {
             return;
 
         PictureModeClientConfig config = PictureModeClient.getConfig();
-        double multiplier = config.screenshotSettings.resMultiplier;
+        ScreenshotSettings screenshotSettings = config.screenshotSettings();
+        double multiplier = screenshotSettings.resMultiplier();
 
-        int width = (int) (config.screenshotSettings.getWidth() * multiplier);
-        int height = (int) (config.screenshotSettings.getHeight() * multiplier);
+        int width = (int) (screenshotSettings.getWidth() * multiplier);
+        int height = (int) (screenshotSettings.getHeight() * multiplier);
         screenshotHandler.setWindowResolution(mc.getWindow(), width, height);
         mc.resizeDisplay();
 
