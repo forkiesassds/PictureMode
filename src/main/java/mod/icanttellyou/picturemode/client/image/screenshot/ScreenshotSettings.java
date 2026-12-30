@@ -7,36 +7,25 @@ import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerFieldControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
-import mod.icanttellyou.picturemode.client.config.AbstractGUIOptionsProviderFactory;
-import mod.icanttellyou.picturemode.client.config.ConfigHelper;
-import mod.icanttellyou.picturemode.client.config.GUIOptionsProvider;
+import mod.icanttellyou.picturemode.client.config.*;
+import mod.icanttellyou.picturemode.client.config.binding.DataBinding;
+import mod.icanttellyou.picturemode.client.config.binding.DataBindingFactory;
+import mod.icanttellyou.picturemode.util.CodecUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-public class ScreenshotSettings implements AbstractGUIOptionsProviderFactory {
+public record ScreenshotSettings(int fixedWidth, int fixedHeight, float resMultiplier, int frameDelay) implements AbstractGUIOptionsProviderFactory {
     public static final Codec<ScreenshotSettings> CODEC =
         RecordCodecBuilder.<ScreenshotSettings>create(instance -> instance.group(
-            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("fixed_width", 0)
-                    .forGetter(settings -> settings.fixedWidth),
-            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("fixed_height", 0)
-                    .forGetter(settings -> settings.fixedHeight),
-            Codec.FLOAT.fieldOf("res_multiplier").forGetter(settings -> settings.resMultiplier),
-            Codec.INT.optionalFieldOf("frame_delay", 5)
-                    .forGetter(settings -> settings.frameDelay)
+            CodecUtil.populateIfAbsent(Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("fixed_width"), 0)
+                .forGetter(ScreenshotSettings::fixedWidth),
+            CodecUtil.populateIfAbsent(Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("fixed_height"), 0)
+                .forGetter(ScreenshotSettings::fixedHeight),
+            Codec.FLOAT.fieldOf("res_multiplier").forGetter(ScreenshotSettings::resMultiplier),
+            CodecUtil.populateIfAbsent(Codec.INT.optionalFieldOf("frame_delay"), 5)
+                .forGetter(ScreenshotSettings::frameDelay)
         ).apply(instance, ScreenshotSettings::new))
             .flatXmap(ScreenshotSettings::validateWidthHeight, ScreenshotSettings::validateWidthHeight);
-
-    public int fixedWidth;
-    public int fixedHeight;
-    public float resMultiplier;
-    public int frameDelay;
-
-    public ScreenshotSettings(int fixedWidth, int fixedHeight, float resMultiplier, int frameDelay) {
-        this.fixedWidth = fixedWidth;
-        this.fixedHeight = fixedHeight;
-        this.resMultiplier = resMultiplier;
-        this.frameDelay = frameDelay;
-    }
 
     public int getWidth() {
         return this.fixedWidth != 0
@@ -67,14 +56,22 @@ public class ScreenshotSettings implements AbstractGUIOptionsProviderFactory {
     public GUIOptionsProvider getGUIOptionsProvider() {
         return new GUIOptionsProvider() {
             @Override
-            public void provide(YetAnotherConfigLib.Builder builder, ConfigCategory.Builder mainCategory) {
+            public void provide(
+                DataBindingFactory<Object> bindingFactory,
+                YetAnotherConfigLib.Builder builder,
+                ConfigCategory.Builder mainCategory
+            ) {
+                DataBinding<Object> fixedWidth = bindingFactory.key("fixed_width");
+                DataBinding<Object> fixedHeight = bindingFactory.key("fixed_height");
+                DataBinding<Object> resMultiplier = bindingFactory.key("res_multiplier");
+                DataBinding<Object> frameDelay = bindingFactory.key("frame_delay");
+
                 mainCategory.group(OptionGroup.createBuilder()
                     .name(ConfigHelper.getConfigText("screenshotSettings.name"))
                     .option(Option.<Integer>createBuilder()
                         .name(ConfigHelper.getConfigText("screenshotSettings.fixedWidth.name"))
                         .description(OptionDescription.of(ConfigHelper.getConfigText("screenshotSettings.fixedWidth.desc")))
-                        .binding(0,
-                            () -> ScreenshotSettings.this.fixedWidth, newVal -> ScreenshotSettings.this.fixedWidth = newVal)
+                        .binding(0, fixedWidth::getValue, fixedWidth::setValue)
                         .controller(opt -> IntegerFieldControllerBuilder.create(opt)
                             .formatValue(i -> i == 0
                                 ? ConfigHelper.getConfigText("screenshotSettings.defaultRes")
@@ -83,8 +80,7 @@ public class ScreenshotSettings implements AbstractGUIOptionsProviderFactory {
                     .option(Option.<Integer>createBuilder()
                         .name(ConfigHelper.getConfigText("screenshotSettings.fixedHeight.name"))
                         .description(OptionDescription.of(ConfigHelper.getConfigText("screenshotSettings.fixedHeight.desc")))
-                        .binding(0,
-                            () -> ScreenshotSettings.this.fixedHeight, newVal -> ScreenshotSettings.this.fixedHeight = newVal)
+                        .binding(0, fixedHeight::getValue, fixedHeight::setValue)
                         .controller(opt -> IntegerFieldControllerBuilder.create(opt)
                             .formatValue(i -> i == 0
                                 ? ConfigHelper.getConfigText("screenshotSettings.defaultRes")
@@ -93,8 +89,7 @@ public class ScreenshotSettings implements AbstractGUIOptionsProviderFactory {
                     .option(Option.<Float>createBuilder()
                         .name(ConfigHelper.getConfigText("screenshotSettings.resMultiplier.name"))
                         .description(OptionDescription.of(ConfigHelper.getConfigText("screenshotSettings.resMultiplier.desc")))
-                        .binding(1.0F,
-                            () -> ScreenshotSettings.this.resMultiplier, newVal -> ScreenshotSettings.this.resMultiplier = newVal)
+                        .binding(1.0F, resMultiplier::getValue, resMultiplier::setValue)
                         .controller(opt -> FloatSliderControllerBuilder.create(opt)
                             .step(0.25F)
                             .range(0.25F, 8.0F)
@@ -105,8 +100,7 @@ public class ScreenshotSettings implements AbstractGUIOptionsProviderFactory {
                     .option(Option.<Integer>createBuilder()
                         .name(ConfigHelper.getConfigText("screenshotSettings.frameDelay.name"))
                         .description(OptionDescription.of(ConfigHelper.getConfigText("screenshotSettings.frameDelay.desc")))
-                        .binding(5,
-                            () -> ScreenshotSettings.this.frameDelay, newVal -> ScreenshotSettings.this.frameDelay = newVal)
+                        .binding(5, frameDelay::getValue, frameDelay::setValue)
                         .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, 50).step(1))
                         .build())
                     .build());

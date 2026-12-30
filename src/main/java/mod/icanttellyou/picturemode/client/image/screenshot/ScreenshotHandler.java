@@ -37,9 +37,9 @@ public class ScreenshotHandler {
             return;
 
         PictureModeClientConfig config = PictureModeClient.getConfig();
-        this.frameDelay = config.screenshotSettings.frameDelay;
+        this.frameDelay = config.screenshotSettings().frameDelay();
 
-        NativeImageFormat format = config.format;
+        NativeImageFormat format = config.format();
         this.screenshotCallback = image -> {
             File directory = new File(rootDir, Screenshot.SCREENSHOT_DIR);
             directory.mkdir();
@@ -120,9 +120,8 @@ public class ScreenshotHandler {
      */
     public int getWidth() {
         PictureModeClientConfig config = PictureModeClient.getConfig();
-        return config.screenshotSettings.fixedWidth != 0
-            ? config.screenshotSettings.fixedWidth
-            : this.curWidth;
+        int fixedWidth = config.screenshotSettings().fixedWidth();
+        return fixedWidth != 0 ? fixedWidth : this.curWidth;
     }
 
     /**
@@ -132,9 +131,8 @@ public class ScreenshotHandler {
      */
     public int getHeight() {
         PictureModeClientConfig config = PictureModeClient.getConfig();
-        return config.screenshotSettings.fixedHeight != 0
-            ? config.screenshotSettings.fixedHeight
-            : this.curHeight;
+        int fixedHeight = config.screenshotSettings().fixedHeight();
+        return fixedHeight != 0 ? fixedHeight : this.curHeight;
     }
 
     /**

@@ -5,28 +5,23 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
-import mod.icanttellyou.picturemode.client.config.AbstractGUIOptionsProviderFactory;
-import mod.icanttellyou.picturemode.client.config.ConfigHelper;
-import mod.icanttellyou.picturemode.client.config.GUIOptionsProvider;
+import mod.icanttellyou.picturemode.client.config.*;
+import mod.icanttellyou.picturemode.client.config.binding.DataBinding;
+import mod.icanttellyou.picturemode.client.config.binding.DataBindingFactory;
 import mod.icanttellyou.picturemode.client.image.ImageWriteCallback;
+import mod.icanttellyou.picturemode.util.CodecUtil;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageWrite;
 
 import java.io.IOException;
 import java.nio.channels.WritableByteChannel;
 
-public class JPGFormat implements NativeImageFormat, AbstractGUIOptionsProviderFactory {
-    public static final MapCodec<JPGFormat> CODEC = Codec.intRange(1, 100).optionalFieldOf("quality", 75)
+public record JPGFormat(int quality) implements NativeImageFormat, AbstractGUIOptionsProviderFactory {
+    public static final MapCodec<JPGFormat> CODEC = CodecUtil.populateIfAbsent(Codec.intRange(1, 100).optionalFieldOf("quality"), 75)
         .xmap(JPGFormat::new, format -> format.quality);
-
-    public int quality;
 
     public JPGFormat() {
         this(75);
-    }
-
-    public JPGFormat(int quality) {
-        this.quality = quality;
     }
 
     /**
@@ -82,14 +77,19 @@ public class JPGFormat implements NativeImageFormat, AbstractGUIOptionsProviderF
     public GUIOptionsProvider getGUIOptionsProvider() {
         return new GUIOptionsProvider() {
             @Override
-            public void provide(YetAnotherConfigLib.Builder builder, ConfigCategory.Builder mainCategory) {
+            public void provide(
+                DataBindingFactory<Object> bindingFactory,
+                YetAnotherConfigLib.Builder builder,
+                ConfigCategory.Builder mainCategory
+            ) {
+                DataBinding<Object> quality = bindingFactory.key("quality");
+
                 mainCategory.group(OptionGroup.createBuilder()
                     .name(ConfigHelper.getConfigText("format.jpg.settings"))
                     .option(Option.<Integer>createBuilder()
                         .name(ConfigHelper.getConfigText("format.jpg.quality.name"))
                         .description(OptionDescription.of(ConfigHelper.getConfigText("format.jpg.quality.desc")))
-                        .binding(75,
-                            () -> JPGFormat.this.quality, newVal -> JPGFormat.this.quality = newVal)
+                        .binding(75, quality::getValue, quality::setValue)
                         .controller(opt -> IntegerSliderControllerBuilder.create(opt)
                             .range(1, 100)
                             .step(1))

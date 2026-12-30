@@ -4,6 +4,7 @@ import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.config.PictureModeClientConfig;
 import mod.icanttellyou.picturemode.client.image.screenshot.ScreenshotHandler;
 //? if >=1.21.6
+import mod.icanttellyou.picturemode.client.image.screenshot.ScreenshotSettings;
 import mod.icanttellyou.picturemode.client.render.shader.ShaderPatchHandler;
 import mod.icanttellyou.picturemode.fabric.client.event.OnGameRenderEvents;
 import mod.icanttellyou.picturemode.fabric.client.event.RenderTargetBlitEvents;
@@ -30,10 +31,11 @@ public final class ClientRenderEventListeners {
                 return;
 
             PictureModeClientConfig config = PictureModeClient.getConfig();
-            double multiplier = config.screenshotSettings.resMultiplier;
+            ScreenshotSettings settings = config.screenshotSettings();
+            double multiplier = settings.resMultiplier();
 
-            int width = (int) (config.screenshotSettings.getWidth() * multiplier);
-            int height = (int) (config.screenshotSettings.getHeight() * multiplier);
+            int width = (int) (settings.getWidth() * multiplier);
+            int height = (int) (settings.getHeight() * multiplier);
             screenshotHandler.setWindowResolution(mc.getWindow(), width, height);
             mc.resizeDisplay();
 

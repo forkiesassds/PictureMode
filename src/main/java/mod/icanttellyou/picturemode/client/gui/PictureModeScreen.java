@@ -101,7 +101,7 @@ public class PictureModeScreen extends Screen {
     protected void init() {
         super.init();
 
-        if (!PictureModeClient.getConfig().preserveSettings) {
+        if (!PictureModeClient.getConfig().preserveSettings()) {
             this.pmState.resetState();
         }
         this.pmState.setEnabled(true);

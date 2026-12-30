@@ -1,5 +1,6 @@
 package mod.icanttellyou.picturemode.client;
 
+import mod.icanttellyou.picturemode.client.config.ConfigReference;
 import mod.icanttellyou.picturemode.client.config.PictureModeClientConfig;
 import mod.icanttellyou.picturemode.client.gui.PictureModeScreen;
 import mod.icanttellyou.picturemode.client.gui.widget.button.AbstractButtonBuilder;
@@ -18,10 +19,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 public class PictureModeClient {
-
     private static PictureModeState state;
-    private static final PictureModeClientConfig config =
-            PictureModeClientConfig.readConfig(PictureModeServices.PLATFORM.getConfigDir());
 
     private static final ScreenshotHandler screenshotHandler = new ScreenshotHandler();
     //? if >=1.21.6
@@ -88,7 +86,7 @@ public class PictureModeClient {
      * @return The Picture Mode config.
      */
     public static PictureModeClientConfig getConfig() {
-        return config;
+        return ConfigReference.INSTANCE.getConfig();
     }
 
     /**

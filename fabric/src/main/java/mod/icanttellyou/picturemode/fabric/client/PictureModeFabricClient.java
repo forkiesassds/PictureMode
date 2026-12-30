@@ -26,5 +26,6 @@ public class PictureModeFabricClient implements ClientModInitializer {
 
         PictureModeKeymaps.initialise(KeyBindingHelper::registerKeyBinding);
         ClientTickEvents.END_CLIENT_TICK.register(PictureModeKeymaps.getMappingHandler()::accept);
+        PictureModeClient.getConfig().getConfigData();
     }
 }
