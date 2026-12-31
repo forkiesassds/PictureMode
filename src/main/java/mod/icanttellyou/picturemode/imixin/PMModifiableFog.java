@@ -3,6 +3,7 @@ package mod.icanttellyou.picturemode.imixin;
 
 import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.PictureModeState;
+import mod.icanttellyou.picturemode.util.TimerUtils;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.fog.FogData;
 
@@ -36,7 +37,7 @@ public interface PMModifiableFog {
      * @param deltaTracker The {@link DeltaTracker} for getting current fog modifier
      */
     default void pictureMode$modifyFog(FogData data, DeltaTracker deltaTracker) {
-        pictureMode$modifyFog(data, deltaTracker.getGameTimeDeltaPartialTick(true));
+        pictureMode$modifyFog(data, TimerUtils.getUnpausedTicks(deltaTracker));
     }
 }
 //? }

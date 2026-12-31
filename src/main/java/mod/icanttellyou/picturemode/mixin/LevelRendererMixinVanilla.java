@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.PictureModeState;
+import mod.icanttellyou.picturemode.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
@@ -50,7 +51,7 @@ public class LevelRendererMixinVanilla {
     )
     private boolean checkIfPMZoomChanged(boolean original) {
         PictureModeState state = PictureModeClient.getState();
-        double delta = /*? >=1.21 {*/ minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true) /*?} else {*/ /*minecraft.getFrameTime() *//*?}*/;
+        double delta = TimerUtils.getDeltaTicks();
 
         return original || (state.isEnabled() && (state.cameraZoom.getValue(delta) != pm$lastZoom ||
                 state.cameraPanX.getValue(delta) != pm$lastPanX || state.cameraPanY.getValue(delta) != pm$lastPanY));
@@ -81,7 +82,7 @@ public class LevelRendererMixinVanilla {
         if (state == null || !state.isEnabled())
             return;
 
-        double delta = /*? >=1.21 {*/ minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true) /*?} else {*/ /*minecraft.getFrameTime() *//*?}*/;
+        double delta = TimerUtils.getDeltaTicks();
         this.pm$lastZoom = state.cameraZoom.getValue(delta);
         this.pm$lastPanX = state.cameraPanX.getValue(delta);
         this.pm$lastPanY = state.cameraPanY.getValue(delta);

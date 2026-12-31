@@ -12,6 +12,7 @@ import mod.icanttellyou.picturemode.client.render.shader.ShaderHolder;
 import mod.icanttellyou.picturemode.client.render.shader.ShaderUtil;
 import mod.icanttellyou.picturemode.util.LevelUtils;
 import mod.icanttellyou.picturemode.util.Tickable;
+import mod.icanttellyou.picturemode.util.TimerUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -70,11 +71,6 @@ public class PictureModeScreen extends Screen {
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    @Override
     public void render(GuiGraphics graphics /*? <26.4 {*/, int mouseX, int mouseY, float partialTick/*? }*/) {
         //? if >=26.4
         //float partialTick = graphics.partialTicks();
@@ -130,8 +126,8 @@ public class PictureModeScreen extends Screen {
 
         rows.addChild(centerCameraButton = Button.builder(Component.translatable(CENTER_CAMERA_KEY),
             button -> {
-                pmState.cameraPanX.setGoal(0.0D, this.getDeltaTicks());
-                pmState.cameraPanY.setGoal(0.0D, this.getDeltaTicks());
+                pmState.cameraPanX.setGoal(0.0D, TimerUtils.getDeltaTicks());
+                pmState.cameraPanY.setGoal(0.0D, TimerUtils.getDeltaTicks());
             })
             .build());
         rows.addChild(Button.builder(Component.translatable(SHOW_PLAYER_KEY,
@@ -145,7 +141,7 @@ public class PictureModeScreen extends Screen {
         rows.addChild(new Slider(0, 0, DEFAULT_TILT / TILT_ANGLES,
             (slider, value, messageUpdate) -> {
                 if (!messageUpdate) {
-                    pmState.cameraTilt.setGoal(value * TILT_ANGLES, this.getDeltaTicks());
+                    pmState.cameraTilt.setGoal(value * TILT_ANGLES, TimerUtils.getDeltaTicks());
                 } else {
                     int degrees = (int) (value * TILT_ANGLES);
                     slider.setMessage(Component.translatable(TILT_KEY, degrees == DEFAULT_TILT
@@ -171,7 +167,7 @@ public class PictureModeScreen extends Screen {
             rows.addChild(new Slider(0, 0, 1.0D,
                 (slider, value, messageUpdate) -> {
                     if (!messageUpdate) {
-                        pmState.fog.setGoal(Math.pow(2.0D, 8.0D * value - 8.0D), this.getDeltaTicks());
+                        pmState.fog.setGoal(Math.pow(2.0D, 8.0D * value - 8.0D), TimerUtils.getDeltaTicks());
                     } else {
                         int percent = (int) (value * 100.0D);
                         slider.setMessage(Component.translatable(FOG_KEY, percent));
@@ -247,7 +243,7 @@ public class PictureModeScreen extends Screen {
         columns.addChild(this.helpText, rows.newCellSettings().paddingBottom(12));
 
         rows.addChild(Button.builder(Component.literal("<"), button ->
-                pmState.cameraRotation.addToGoal(ROTATION_STEP_SIZE, this.getDeltaTicks()))
+                pmState.cameraRotation.addToGoal(ROTATION_STEP_SIZE, TimerUtils.getDeltaTicks()))
             .width(20)
             .build());
         rows.addChild(Button.builder(Component.translatable(TAKE_SCREENSHOT_KEY), button -> {
@@ -261,7 +257,7 @@ public class PictureModeScreen extends Screen {
             .width(98)
             .build());
         rows.addChild(Button.builder(Component.literal(">"), button ->
-                pmState.cameraRotation.subtractFromGoal(ROTATION_STEP_SIZE, this.getDeltaTicks()))
+                pmState.cameraRotation.subtractFromGoal(ROTATION_STEP_SIZE, TimerUtils.getDeltaTicks()))
             .width(20)
             .build());
 
@@ -278,9 +274,9 @@ public class PictureModeScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, /*? >=1.20.2 {*/ double scrollX, /*?}*/ double scrollY) {
         if (scrollY < 0) {
-            pmState.cameraZoom.subtractFromGoal(0.25D, this.getDeltaTicks());
+            pmState.cameraZoom.subtractFromGoal(0.25D, TimerUtils.getDeltaTicks());
         } else if (scrollY > 0) {
-            pmState.cameraZoom.addToGoal(0.25D, this.getDeltaTicks());
+            pmState.cameraZoom.addToGoal(0.25D, TimerUtils.getDeltaTicks());
         }
 
         return true;
@@ -297,7 +293,7 @@ public class PictureModeScreen extends Screen {
     //public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
     //? }
 
-        float delta = this.getDeltaTicks();
+        float delta = TimerUtils.getDeltaTicks();
 
         if (!super.mouseDragged(/*? >=1.21.9 {*/ event, /*? } else {*/ /*mouseX, mouseY, button, *//*?}*/ deltaX, deltaY)) {
             if (openedAtMillis + PANNING_INITIAL_DELAY_MS >= Util.getMillis())
@@ -308,7 +304,7 @@ public class PictureModeScreen extends Screen {
             mouseY *= (double) window.getScreenHeight() / window.getGuiScaledHeight();
 
             if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-                double zoom = pmState.cameraZoom.getValue(this.getDeltaTicks());
+                double zoom = pmState.cameraZoom.getValue(TimerUtils.getDeltaTicks());
                 double div = Math.pow(2.0, zoom) / 3.0D;
 
                 pmState.cameraPanX.setGoal(cameraPanXStart + (mouseX - mouseXStart) / div, delta);
@@ -337,7 +333,7 @@ public class PictureModeScreen extends Screen {
             mouseXStart = mouseX;
             mouseYStart = mouseY;
 
-            float delta = this.getDeltaTicks();
+            float delta = TimerUtils.getDeltaTicks();
 
             cameraPanXStart = pmState.cameraPanX.getValue(delta);
             cameraPanYStart = pmState.cameraPanY.getValue(delta);
@@ -370,13 +366,5 @@ public class PictureModeScreen extends Screen {
 
     private void onExit() {
         this.pmState.setEnabled(false);
-    }
-
-    private float getDeltaTicks() {
-        //? if >=1.21 {
-        return this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-        //? } else {
-        //return this.minecraft.getFrameTime();
-        //? }
     }
 }

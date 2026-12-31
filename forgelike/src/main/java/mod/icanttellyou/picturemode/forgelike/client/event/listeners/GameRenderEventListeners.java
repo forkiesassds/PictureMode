@@ -101,7 +101,7 @@ public final class GameRenderEventListeners {
     @SubscribeEvent
     public void onFogSetup(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
         if (event.getEnvironment() instanceof PMModifiableFog pmModifiableFog) {
-            pmModifiableFog.pictureMode$modifyFog(event.getFogData(), event.getPartialTick());
+            pmModifiableFog.pictureMode$modifyFog(event.getFogData(), mod.icanttellyou.picturemode.util.TimerUtils.getDeltaTicks());
         }
     }
     //? }

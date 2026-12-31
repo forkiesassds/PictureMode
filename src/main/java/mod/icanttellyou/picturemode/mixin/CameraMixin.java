@@ -2,6 +2,7 @@ package mod.icanttellyou.picturemode.mixin;
 
 import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.PictureModeState;
+import mod.icanttellyou.picturemode.util.TimerUtils;
 import net.minecraft.client.Camera;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,21 +31,12 @@ public abstract class CameraMixin {
         //? }
         at = @At("TAIL")
     )
-    private void setupPMRotation(
-        //? if <26.1 {
-        @org.spongepowered.asm.mixin.injection.Coerce net.minecraft.world.level.BlockGetter level,
-        net.minecraft.world.entity.Entity entity,
-        boolean detached,
-        boolean mirror,
-        //? }
-        float delta,
-        CallbackInfo ci
-    ) {
+    private void setupPMRotation(CallbackInfo ci) {
         PictureModeState state = PictureModeClient.getState();
-
         if (state == null || !state.isEnabled())
             return;
 
+        float delta = TimerUtils.getDeltaTicks();
         state.setupCameraAngles(delta, this::setRotation);
         this.detached = state.isPlayerShown();
     }
@@ -83,7 +75,7 @@ public abstract class CameraMixin {
         if (state == null || !state.isEnabled())
             return null;
 
-        float delta = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        float delta = TimerUtils.getDeltaTicks();
 
         int width = PictureModeClient.getWidth();
         int height = PictureModeClient.getHeight();
@@ -117,7 +109,7 @@ public abstract class CameraMixin {
             return;
         }
 
-        float delta = tracker.getGameTimeDeltaPartialTick(true);
+        float delta = TimerUtils.getUnpausedTicks(tracker);
 
         float viewWidth = (float) state.adjustViewportDimension(PictureModeClient.getWidth(), delta);
         float viewHeight = (float) state.adjustViewportDimension(PictureModeClient.getHeight(), delta);

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.PictureModeState;
+import mod.icanttellyou.picturemode.util.TimerUtils;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,19 +24,6 @@ public abstract class GameRendererMixin {
     @Shadow public abstract Matrix4f getProjectionMatrix(float fov);
     @Shadow public abstract float getDepthFar();
 
-    @Inject(method = "getFov", at = @At("HEAD"), cancellable = true)
-    private void replaceFOVWithDeltaTicks(
-        Camera camera,
-        float partialTick,
-        boolean useFovSetting,
-        CallbackInfoReturnable</*? >=1.21.2 {*/Float/*?} else {*//*Double*//*?}*/> cir
-    ) {
-        PictureModeState state = PictureModeClient.getState();
-
-        if (state != null && state.isEnabled())
-            cir.setReturnValue(/*? <1.21.2 {*//*(double) *//*?}*/ partialTick);
-    }
-
     @Inject(method = "getProjectionMatrix", at = @At("HEAD"), cancellable = true)
     private void setupPMMatrices(/*? >=1.21.2 {*/ float /*?} else {*/ /*double *//*?}*/ fov, CallbackInfoReturnable<Matrix4f> cir) {
         PictureModeState state = PictureModeClient.getState();
@@ -47,8 +35,9 @@ public abstract class GameRendererMixin {
         int height = PictureModeClient.getHeight();
 
         float farPlane = getDepthFar();
+        float delta = TimerUtils.getDeltaTicks();
 
-        cir.setReturnValue(state.getProjectionMatrix(width, height, farPlane, fov));
+        cir.setReturnValue(state.getProjectionMatrix(width, height, farPlane, delta));
     }
 
     //? if >=1.21.9 {

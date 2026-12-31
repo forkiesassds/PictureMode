@@ -4,6 +4,7 @@
 import com.mojang.blaze3d.systems.RenderSystem;
 import mod.icanttellyou.picturemode.client.PictureModeClient;
 import mod.icanttellyou.picturemode.client.PictureModeState;
+import mod.icanttellyou.picturemode.util.TimerUtils;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,7 +21,7 @@ public class RenderSystemMixin {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        double delta = /^? >=1.21 {^/ mc.getDeltaTracker().getGameTimeDeltaPartialTick(true) /^?} else {^/ /^mc.getFrameTime() ^//^?}^/;
+        double delta = TimerUtils.getDeltaTicks();
         float fogModifier = (float) state.fog.getValue(delta);
         return f * fogModifier;
     }
@@ -34,7 +35,7 @@ public class RenderSystemMixin {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        double delta = /^? >=1.21 {^/ mc.getDeltaTracker().getGameTimeDeltaPartialTick(true) /^?} else {^/ /^mc.getFrameTime() ^//^?}^/;
+        double delta = TimerUtils.getDeltaTicks();
         float fogModifier = (float) state.fog.getValue(delta);
         return f * fogModifier;
     }
