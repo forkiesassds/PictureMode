@@ -6,14 +6,16 @@ import com.mojang.serialization.JavaOps;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
 
+import java.util.function.Consumer;
+
 //? if >=1.21.11
 @SuppressWarnings("deprecation")
-public record DataBinding<T>(DynamicOps<T> ops, Mutable<T> root, String key, OnSetValue<T> onSet) {
+public record DataBinding<T>(DynamicOps<T> ops, Mutable<T> root, String key, Consumer<T> onSet) {
     public DataBinding(DynamicOps<T> ops, Mutable<T> root, String key) {
         this(ops, root, key, root1 -> {});
     }
 
-    public DataBinding(DynamicOps<T> ops, T root, String key, OnSetValue<T> onSet) {
+    public DataBinding(DynamicOps<T> ops, T root, String key, Consumer<T> onSet) {
         this(ops, new MutableObject<>(root), key, onSet);
     }
 
@@ -33,7 +35,7 @@ public record DataBinding<T>(DynamicOps<T> ops, Mutable<T> root, String key, OnS
 
     public void setRaw(T value) {
         root.setValue(ops.set(root.getValue(), key, value));
-        onSet.onSetValue(root.getValue());
+        onSet.accept(root.getValue());
     }
 
     public <V> void setValue(V value) {

@@ -5,7 +5,9 @@ import com.mojang.serialization.DynamicOps;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
 
-public record DataBindingFactory<T>(DynamicOps<T> ops, Mutable<T> root, OnSetValue<T> onSet) {
+import java.util.function.Consumer;
+
+public record DataBindingFactory<T>(DynamicOps<T> ops, Mutable<T> root, Consumer<T> onSet) {
     public DataBindingFactory(DynamicOps<T> ops, Mutable<T> root) {
         this(ops, root, root1 -> {});
     }
@@ -14,7 +16,7 @@ public record DataBindingFactory<T>(DynamicOps<T> ops, Mutable<T> root, OnSetVal
         this(ops, new MutableObject<>(root));
     }
 
-    public DataBindingFactory(DynamicOps<T> ops, T root, OnSetValue<T> onSet) {
+    public DataBindingFactory(DynamicOps<T> ops, T root, Consumer<T> onSet) {
         this(ops, new MutableObject<>(root), onSet);
     }
 
